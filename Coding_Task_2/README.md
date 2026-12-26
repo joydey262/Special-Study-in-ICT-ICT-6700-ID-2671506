@@ -1,4 +1,5 @@
 # 🧬 Privacy-Preserving Federated Learning for ECG Arrhythmia Classification
+---
 
 ## 📌 Project Overview
 
@@ -64,31 +65,38 @@ The dataset is highly imbalanced, so **Macro F1-score** is reported along with a
 
 ## 📈 Results
 
-> These results use **20,000 training beats** and the full test set.
+Results after round 20 on the full test set (21,892 beats), using the full training data.
 
-| Method | Accuracy | Macro Precision | Macro Recall | Macro F1 | ROC-AUC |
+| Method | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 | ROC-AUC | PR-AUC |
+|---|---|---|---|---|---|---|---|
+| Centralized | 0.9851 | 0.9382 | 0.8993 | 0.9176 | 0.9847 | 0.9935 | 0.9442 |
+| FedAvg (IID) | 0.9815 | 0.9410 | 0.8643 | 0.8976 | 0.9807 | 0.9894 | 0.9265 |
+| FedAvg (Non-IID) | 0.9278 | 0.8205 | 0.5897 | 0.6289 | 0.9069 | 0.9643 | 0.7862 |
+| FedProx (Non-IID) | 0.9355 | 0.8683 | 0.6836 | 0.7263 | 0.9213 | 0.9760 | 0.8350 |
+
+### Per-Class Recall
+
+| Method | N | S | V | F | Q |
 |---|---|---|---|---|---|
-| Centralized | 0.9765 | 0.8931 | 0.8785 | 0.8856 | 0.9852 |
-| FedAvg (IID) | 0.9678 | 0.8905 | 0.7812 | 0.8250 | 0.9773 |
-| FedAvg (Non-IID) | 0.9513 | 0.5689 | 0.5585 | 0.5633 | 0.9120 |
-| FedProx (Non-IID) | 0.9533 | 0.7607 | 0.5748 | 0.5879 | 0.9329 |
+| Centralized | 0.9964 | 0.7806 | 0.9448 | 0.7901 | 0.9845 |
+| FedAvg (IID) | 0.9954 | 0.6727 | 0.9482 | 0.7160 | 0.9894 |
+| FedAvg (Non-IID) | 0.9999 | 0.0234 | 0.3474 | 0.5926 | 0.9851 |
+| FedProx (Non-IID) | 0.9991 | 0.5540 | 0.2735 | 0.6111 | 0.9801 |
+
+### System Metrics
+
+| Method | Parameters | Train + Eval Time (s) | Communication (MB) | Raw ECG Shared |
+|---|---|---|---|---|
+| Centralized | 101,637 | 98.5 | 0.0 | Yes |
+| FedAvg (IID) | 101,637 | 81.9 | 130.1 | No |
+| FedAvg (Non-IID) | 101,637 | 74.9 | 130.1 | No |
+| FedProx (Non-IID) | 101,637 | 122.6 | 130.1 | No |
 
 ### Key Findings
 
-- Centralized training gave the best performance.
-- FedAvg with IID data came close to centralized accuracy.
-- Non-IID data reduced Macro F1 from 0.825 to 0.563.
-- FedProx was slightly better than FedAvg on Non-IID data (single run).
-
----
-
-## 🖼️ Figures
-
-![Accuracy](results/accuracy_comparison.png)
-![Precision](results/precision_comparison.png)
-![Recall](results/recall_comparison.png)
-![F1-score](results/f1_comparison.png)
-![AUC](results/auc_comparison.png)
-![IID vs Non-IID](results/iid_vs_noniid_gap.png)
-![Confusion Matrix](results/confusion_matrix_MIT-BIH.png)
-![Training Rounds](results/rounds_curves_MIT-BIH.png)
+- Centralized training gave the best overall performance.
+- FedAvg with IID data was close to it, about 2 points lower in Macro F1.
+- Non-IID data reduced Macro F1 from 0.898 to 0.629. Client sizes ranged from 146 to 29,363 beats.
+- FedProx raised Non-IID Macro F1 to 0.726, but its recall for class V was lower than FedAvg's.
+- Non-IID scores changed sharply between rounds, so final-round results should be read with care.
+- Accuracy stayed above 92% even when minority classes were poorly detected.
